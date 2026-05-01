@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>University Assignment Cover Page Generator</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <!-- FontAwesome for Academic Icons & Actions -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts for Academic Feel -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,700;1,600&family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
+    
+    <!-- Custom Styles specifically for A4 layout & Printing -->
+    <style>
+        /* Modern Fonts */
+        .font-serif {
+            font-family: 'Playfair Display', serif;
+        }
+        .font-sans {
+            font-family: 'Roboto', sans-serif;
+        }
+
+        /* A4 Page Styling */
+        .a4-page {
+            width: 210mm;
+            min-height: 297mm;
+            padding: 25mm 20mm;
+            margin: 0 auto;
+            background: white;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Watermark */
+        .watermark {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            opacity: 0.03;
+            pointer-events: none;
+            z-index: 1;
+            width: 400px;
+            height: 400px;
+        }
+
+        /* Border Styles */
+        .border-classic {
+            position: absolute;
+            top: 15mm;
+            left: 15mm;
+            right: 15mm;
+            bottom: 15mm;
+            border: 2px solid var(--theme-color, #1e3a8a);
+            pointer-events: none;
+            z-index: 2;
+        }
+        .border-classic::after {
+            content: '';
+            position: absolute;
+            top: 4px;
+            left: 4px;
+            right: 4px;
+            bottom: 4px;
+            border: 1px solid var(--theme-color, #1e3a8a);
+            opacity: 0.5;
+        }
+
+        /* Modern Print Styling */
+        @media print {
+            body {
+                background: white !important;
+            }
+            .no-print {
+                display: none !important;
+            }
+            .a4-page {
+                box-shadow: none !important;
+                margin: 0 !important;
+                padding: 25mm 20mm !important;
+                width: 210mm !important;
+                height: 297mm !important;
+                page-break-after: always;
+            }
+            @page {
+                size: A4;
+                margin: 0;
+            }
+            * {
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
+        }
+    </style>
+</head>
+<body class="bg-slate-100 font-sans text-slate-800 min-h-screen flex flex-col">
+
+    <!-- Top Navigation / Header (No Print) -->
+    <header class="bg-slate-900 text-white px-6 py-4 flex justify-between items-center shadow-md no-print">
+        <div class="flex items-center gap-3">
+            <i class="fa-solid fa-graduation-cap text-3xl text-blue-400"></i>
+            <div>
+                <h1 class="text-xl font-bold leading-tight">Academic Title Page Designer</h1>
+                <p class="text-xs text-slate-400">Interactive OOAD Group Assignment Front Page Generator</p>
+            </div>
+        </div>
+        <div class="flex items-center gap-4">
+            <span class="text-sm text-slate-400 hidden md:inline">Print directly or save as PDF</span>
+            <button onclick="window.print()" class="bg-blue-600 hover:bg-blue-500 text-white px-5 py-2 rounded-lg font-medium transition flex items-center gap-2 cursor-pointer shadow-lg shadow-blue-500/20">
+                <i class="fa-solid fa-print"></i>
+                Print / PDF
+            </button>
+        </div>
+    </header>
+
+    <!-- Main Workspace Area -->
+    <main class="flex-1 flex flex-col lg:flex-row gap-8 p-6 max-w-7xl mx-auto w-full">
+        
+        <!-- Sidebar Controls & Form (No Print) -->
+        <aside class="w-full lg:w-96 bg-white rounded-xl shadow-sm border border-slate-200 p-6 flex flex-col gap-6 no-print h-fit">
+            <div>
+                <h2 class="text-lg font-bold text-slate-800 border-b border-slate-100 pb-2 mb-4 flex items-center gap-2">
+                    <i class="fa-solid fa-sliders text-blue-600"></i> Customization Panel
+                </h2>
+                <p class="text-xs text-slate-500 mb-5">Fill in your group details below. The assignment cover page preview will update instantly in real-time.</p>
+            </div>
+
+            <!-- Customization Controls -->
+            <div class="space-y-4">
+                
+                <!-- Color Theme -->
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 uppercase mb-2">Theme Color</label>
+                    <div class="grid grid-cols-4 gap-2">
+                        <button onclick="setTheme('#1e3a8a', 'bg-blue-900', 'text-blue-900', 'border-blue-900')" class="h-8 rounded bg-blue-900 border-2 border-slate-400 flex items-center justify-center text-white text-xs font-bold shadow">Navy</button>
+                        <button onclick="setTheme('#881337', 'bg-rose-900', 'text-rose-900', 'border-rose-900')" class="h-8 rounded bg-rose-900 flex items-center justify-center text-white text-xs font-bold shadow">Crimson</button>
+                        <button onclick="setTheme('#064e3b', 'bg-emerald-900', 'text-emerald-900', 'border-emerald-900')" class="h-8 rounded bg-emerald-900 flex items-center justify-center text-white text-xs font-bold shadow">Forest</button>
+                        <button onclick="setTheme('#334155', 'bg-slate-700', 'text-slate-700', 'border-slate-700')" class="h-8 rounded bg-slate-700 flex items-center justify-center text-white text-xs font-bold shadow">Slate</button>
+                    </div>
+                </div>
+
+                <!-- Page Border Style -->
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 uppercase mb-2">Border Style</label>
+                    <div class="grid grid-cols-3 gap-2">
+                        <button onclick="setBorder('classic')" class="px-2 py-1.5 border border-slate-200 rounded text-xs font-medium bg-slate-50 hover:bg-slate-100">Classic Double</button>
+                        <button onclick="setBorder('simple')" class="px-2 py-1.5 border border-slate-200 rounded text-xs font-medium bg-slate-50 hover:bg-slate-100">Simple Line</button>
+                        <button onclick="setBorder('none')" class="px-2 py-1.5 border border-slate-200 rounded text-xs font-medium bg-slate-50 hover:bg-slate-100">No Border</button>
+                    </div>
+                </div>
+
+                <!-- Toggle Options -->
+                <div class="flex flex-col gap-2 pt-2 border-t border-slate-100">
+                    <label class="flex items-center justify-between text-sm cursor-pointer">
+                        <span class="text-slate-600">Show Grading Table</span>
+                        <input type="checkbox" id="toggle-grading" onchange="toggleGrading()" checked class="w-4 h-4 text-blue-600 rounded">
+                    </label>
+                    <label class="flex items-center justify-between text-sm cursor-pointer">
+                        <span class="text-slate-600">Show Background Watermark</span>
+                        <input type="checkbox" id="toggle-watermark" onchange="toggleWatermark()" checked class="w-4 h-4 text-blue-600 rounded">
+                    </label>
+                </div>
+
+                <hr class="border-slate-100">
+
+                <!-- Form Inputs -->
+                <div class="space-y-3">
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs text-slate-500 mb-1">Subject / Course</label>
+                            <input type="text" id="in-subject" value="Object-Oriented Analysis and Design (OOAD)" oninput="updatePreview()" class="w-full text-sm border border-slate-200 rounded p-2 bg-slate-50 focus:bg-white focus:outline-none focus:border-blue-500">
+                        </div>
+                        <div>
+                            <label class="block text-xs text-slate-500 mb-1">Semester</label>
+                            <input type="text" id="in-semester" value="6th Semester" oninput="updatePreview()" class="w-full text-sm border border-slate-200 rounded p-2 bg-slate-50 focus:bg-white focus:outline-none focus:border-blue-500">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs text-slate-500 mb-1">Assignment Title</label>
+                        <input type="text" id="in-title" value="UML Diagrams Assignment" oninput="updatePreview()" class="w-full text-sm border border-slate-200 rounded p-2 bg-slate-50 focus:bg-white focus:outline-none focus:border-blue-500 font-medium">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs text-slate-500 mb-1">University Name</label>
+                        <input type="text" id="in-university" value="Stanford University" oninput="updatePreview()" class="w-full text-sm border border-slate-200 rounded p-2 bg-slate-50 focus:bg-white focus:outline-none focus:border-blue-500">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs text-slate-500 mb-1">Department</label>
+                        <input type="text" id="in-dept" value="Department of Computer Science" oninput="updatePreview()" class="w-full text-sm border border-slate-200 rounded p-2 bg-slate-50 focus:bg-white focus:outline-none focus:border-blue-500">
+                    </div>
+
+                    <div class="border border-slate-100 rounded-lg p-3 bg-slate-50 space-y-2">
+                        <label class="block text-xs font-semibold text-slate-600">Group Members</label>
+                        
+                        <div class="flex gap-2">
+                            <input type="text" id="in-member1-name" value="Alice Carter" oninput="updatePreview()" class="w-1/2 text-xs border border-slate-200 rounded p-1.5" placeholder="Name 1">
+                            <input type="text" id="in-member1-id" value="CS-10041" oninput="updatePreview()" class="w-1/2 text-xs border border-slate-200 rounded p-1.5" placeholder="Roll Number 1">
+                        </div>
+
+                        <div class="flex gap-2">
+                            <input type="text" id="in-member2-name" value="Bob Anderson" oninput="updatePreview()" class="w-1/2 text-xs border border-slate-200 rounded p-1.5" placeholder="Name 2">
+                            <input type="text" id="in-member2-id" value="CS-10042" oninput="updatePreview()" class="w-1/2 text-xs border border-slate-200 rounded p-1.5" placeholder="Roll Number 2">
+                        </div>
+
+                        <div class="flex gap-2">
+                            <input type="text" id="in-member3-name" value="Charlie Davis" oninput="updatePreview()" class="w-1/2 text-xs border border-slate-200 rounded p-1.5" placeholder="Name 3">
+                            <input type="text" id="in-member3-id" value="CS-10043" oninput="updatePreview()" class="w-1/2 text-xs border border-slate-200 rounded p-1.5" placeholder="Roll Number 3">
+                        </div>
+
+                        <div class="flex gap-2">
+                            <input type="text" id="in-member4-name" value="Diana Evans" oninput="updatePreview()" class="w-1/2 text-xs border border-slate-200 rounded p-1.5" placeholder="Name 4">
+                            <input type="text" id="in-member4-id" value="CS-10044" oninput="updatePreview()" class="w-1/2 text-xs border border-slate-200 rounded p-1.5" placeholder="Roll Number 4">
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs text-slate-500 mb-1">Instructor Name</label>
+                            <input type="text" id="in-instructor" value="Dr. Emily Roberts" oninput="updatePreview()" class="w-full text-sm border border-slate-200 rounded p-2 bg-slate-50 focus:bg-white focus:outline-none focus:border-blue-500">
+                        </div>
+                        <div>
+                            <label class="block text-xs text-slate-500 mb-1">Submission Date</label>
+                            <input type="date" id="in-date" value="2026-05-15" oninput="updatePreview()" class="w-full text-sm border border-slate-200 rounded p-2 bg-slate-50 focus:bg-white focus:outline-none focus:border-blue-500">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Print / Help Tip -->
+            <div class="bg-blue-50 border border-blue-100 rounded-lg p-3 text-xs text-blue-700 leading-relaxed">
+                <i class="fa-solid fa-lightbulb text-blue-500 mr-1"></i>
+                <strong>Pro Tip:</strong> Click <strong>Print / PDF</strong> to save this document directly as an A4 PDF via your browser's print dialog. Adjust margins to "None" for best results.
+            </div>
+        </aside>
+
+        <!-- Preview / Paper Area -->
+        <section class="flex-1 overflow-auto flex justify-center">
+            
+            <!-- A4 Page Container -->
+            <div class="a4-page relative flex flex-col justify-between" id="print-area">
+                
+                <!-- Background Watermark (Subtle Academic Seal/Compass) -->
+                <svg id="page-watermark" class="watermark text-blue-900 fill-current" viewBox="0 0 100 100">
+                    <circle cx="50" cy="50" r="45" stroke="currentColor" stroke-width="2" fill="none" opacity="0.3"/>
+                    <circle cx="50" cy="50" r="35" stroke="currentColor" stroke-width="1" fill="none" opacity="0.2"/>
+                    <path d="M50 5 L50 95 M5 50 L95 50" stroke="currentColor" stroke-width="1" opacity="0.2"/>
+                    <!-- Simple Book/Compass Icon -->
+                    <path d="M 30 65 L 50 30 L 70 65 Z" fill="none" stroke="currentColor" stroke-width="2" opacity="0.4"/>
+                    <circle cx="50" cy="30" r="3" fill="currentColor" opacity="0.6"/>
+                </svg>
+
+                <!-- Page Border -->
+                <div id="page-border" class="border-classic border-blue-900"></div>
+
+                <!-- TOP SECTION: University & Department Header -->
+                <div class="text-center z-10 pt-4">
+                    <!-- Academic Crest/Emblem -->
+                    <div class="mb-5 flex justify-center">
+                        <div id="crest-bg" class="w-20 h-20 rounded-full border-4 border-blue-900 flex items-center justify-center bg-slate-50">
+                            <i id="crest-icon" class="fa-solid fa-shield-halved text-4xl text-blue-900"></i>
+                        </div>
+                    </div>
+
+                    <!-- University Name -->
+                    <h1 id="out-university" class="font-serif text-3xl font-bold tracking-wide uppercase text-blue-900 mb-2">
+                        Stanford University
+                    </h1>
+                    <!-- Department -->
+                    <h2 id="out-dept" class="text-sm font-medium tracking-widest uppercase text-slate-500">
+                        Department of Computer Science
+                    </h2>
+
+                    <!-- Decorative Line -->
+                    <div class="flex items-center justify-center gap-2 my-6">
+                        <div class="h-0.5 w-16 bg-blue-900"></div>
+                        <div class="w-2 h-2 rotate-45 bg-blue-900"></div>
+                        <div class="h-0.5 w-16 bg-blue-900"></div>
+                    </div>
+                </div>
+
+                <!-- MIDDLE SECTION: Assignment & Course Info -->
+                <div class="text-center z-10 flex flex-col items-center">
+                    <!-- Assignment Label Badge -->
+                    <span class="inline-block px-4 py-1 border border-blue-900 text-blue-900 text-xs font-bold tracking-widest uppercase rounded-full bg-blue-50/50 mb-6 shadow-sm">
+                        Group Assignment
+                    </span>
+
+                    <!-- Course Title -->
+                    <h3 id="out-subject" class="text-xl font-bold text-slate-700 max-w-md mx-auto mb-3">
+                        Object-Oriented Analysis and Design (OOAD)
+                    </h3>
+
+                    <!-- Assignment / Subtitle -->
+                    <h4 id="out-title" class="font-serif text-4xl font-extrabold text-blue-900 max-w-lg mx-auto leading-snug mb-4">
+                        UML Diagrams Assignment
+                    </h4>
+
+                    <!-- Semester / Year info -->
+                    <span id="out-semester" class="text-sm font-semibold tracking-wider text-slate-500 uppercase">
+                        6th Semester
+                    </span>
+                </div>
+
+                <!-- BOTTOM SECTION: Details Box, Submission & Grading -->
+                <div class="z-10 w-full px-6 flex flex-col gap-8">
+                    
+                    <!-- Submission Details Cards -->
+                    <div class="grid grid-cols-2 gap-8 w-full max-w-2xl mx-auto">
+                        
+                        <!-- Group Members Section -->
+                        <div class="bg-slate-50/80 border-t-4 border-blue-900 rounded-b-lg p-5 shadow-sm">
+                            <h5 class="text-xs font-bold tracking-widest text-slate-400 uppercase mb-4 flex items-center gap-2">
+                                <i class="fa-solid fa-users text-blue-900"></i> Submitted By
+                            </h5>
+                            <div class="space-y-3">
+                                <div class="flex justify-between items-center border-b border-slate-200/60 pb-1">
+                                    <span id="out-member1-name" class="font-bold text-sm text-slate-800">Alice Carter</span>
+                                    <span id="out-member1-id" class="font-mono text-xs text-slate-500">CS-10041</span>
+                                </div>
+                                <div class="flex justify-between items-center border-b border-slate-200/60 pb-1">
+                                    <span id="out-member2-name" class="font-bold text-sm text-slate-800">Bob Anderson</span>
+                                    <span id="out-member2-id" class="font-mono text-xs text-slate-500">CS-10042</span>
+                                </div>
+                                <div class="flex justify-between items-center border-b border-slate-200/60 pb-1">
+                                    <span id="out-member3-name" class="font-bold text-sm text-slate-800">Charlie Davis</span>
+                                    <span id="out-member3-id" class="font-mono text-xs text-slate-500">CS-10043</span>
+                                </div>
+                                <div class="flex justify-between items-center border-b border-slate-200/60 pb-1">
+                                    <span id="out-member4-name" class="font-bold text-sm text-slate-800">Diana Evans</span>
+                                    <span id="out-member4-id" class="font-mono text-xs text-slate-500">CS-10044</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Instructor & Submission Detail -->
+                        <div class="bg-slate-50/80 border-t-4 border-blue-900 rounded-b-lg p-5 shadow-sm flex flex-col justify-between">
+                            <div>
+                                <h5 class="text-xs font-bold tracking-widest text-slate-400 uppercase mb-4 flex items-center gap-2">
+                                    <i class="fa-solid fa-chalkboard-user text-blue-900"></i> Submitted To
+                                </h5>
+                                <div class="mb-4">
+                                    <span id="out-instructor" class="block font-bold text-base text-slate-800">Dr. Emily Roberts</span>
+                                    <span class="text-xs text-slate-500">Course Instructor / Professor</span>
+                                </div>
+                            </div>
+
+                            <div>
+                                <h5 class="text-xs font-bold tracking-widest text-slate-400 uppercase mb-1">
+                                    Date of Submission
+                                </h5>
+                                <span id="out-date" class="font-medium text-sm text-slate-800">May 15, 2026</span>
+                            </div>
+                        </div>
+
+                    </div>
+
+                    <!-- Optional Grading/Remarks Box for Instructor -->
+                    <div id="grading-box" class="max-w-2xl mx-auto w-full border border-dashed border-slate-300 rounded p-4 text-xs text-slate-500">
+                        <div class="grid grid-cols-4 gap-4 h-16">
+                            <div class="border-r border-slate-200 pr-2 flex flex-col justify-between">
+                                <span class="uppercase tracking-wider font-semibold text-slate-400">Completeness</span>
+                                <span class="text-right text-slate-300 font-mono">/ 10</span>
+                            </div>
+                            <div class="border-r border-slate-200 pr-2 flex flex-col justify-between">
+                                <span class="uppercase tracking-wider font-semibold text-slate-400">Diagram Accuracy</span>
+                                <span class="text-right text-slate-300 font-mono">/ 10</span>
+                            </div>
+                            <div class="border-r border-slate-200 pr-2 flex flex-col justify-between">
+                                <span class="uppercase tracking-wider font-semibold text-slate-400">Documentation</span>
+                                <span class="text-right text-slate-300 font-mono">/ 10</span>
+                            </div>
+                            <div class="flex flex-col justify-between">
+                                <span class="uppercase tracking-wider font-semibold text-slate-400">Total Marks</span>
+                                <span class="text-right text-slate-300 font-mono">/ 30</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Professional Footer -->
+                    <div class="text-center pt-4 border-t border-slate-200 flex justify-between items-center text-[10px] text-slate-400 font-medium">
+                        <span>Object-Oriented Analysis and Design (OOAD) • Academic Year 2026</span>
+                        <span>Designed and formatted for academic submission</span>
+                    </div>
+
+                </div>
+
+            </div>
+        </section>
+    </main>
+
+    <!-- JavaScript for Live Interactivity -->
+    <script>
+        // Set CSS Root Variable for dynamic primary theme colors
+        const rootStyles = document.documentElement.style;
+        let activeThemeColor = '#1e3a8a';
+
+        function setTheme(hexCode, bgClass, textClass, borderClass) {
+            activeThemeColor = hexCode;
+            rootStyles.setProperty('--theme-color', hexCode);
+
+            // Update specific classes on elements
+            const border = document.getElementById('page-border');
+            border.className = border.className.replace(/border-\w+-\d+/g, borderClass);
+
+            const uni = document.getElementById('out-university');
+            uni.className = uni.className.replace(/text-\w+-\d+/g, textClass);
+
+            const title = document.getElementById('out-title');
+            title.className = title.className.replace(/text-\w+-\d+/g, textClass);
+
+            const crestBg = document.getElementById('crest-bg');
+            crestBg.className = crestBg.className.replace(/border-\w+-\d+/g, borderClass);
+
+            const crestIcon = document.getElementById('crest-icon');
+            crestIcon.className = crestIcon.className.replace(/text-\w+-\d+/g, textClass);
+            
+            const watermark = document.getElementById('page-watermark');
+            watermark.className.baseVal = watermark.className.baseVal.replace(/text-\w+-\d+/g, textClass);
+        }
+
+        function setBorder(style) {
+            const borderEl = document.getElementById('page-border');
+            if (style === 'none') {
+                borderEl.style.display = 'none';
+            } else if (style === 'simple') {
+                borderEl.style.display = 'block';
+                borderEl.className = 'absolute top-[15mm] left-[15mm] right-[15mm] bottom-[15mm] border-2 border-blue-900 pointer-events-none z-10';
+            } else {
+                borderEl.style.display = 'block';
+                borderEl.className = 'border-classic border-blue-900';
+            }
+        }
+
+        function toggleGrading() {
+            const isChecked = document.getElementById('toggle-grading').checked;
+            document.getElementById('grading-box').style.display = isChecked ? 'block' : 'none';
+        }
+
+        function toggleWatermark() {
+            const isChecked = document.getElementById('toggle-watermark').checked;
+            document.getElementById('page-watermark').style.display = isChecked ? 'block' : 'none';
+        }
+
+        function updatePreview() {
+            // Read input values and set output values
+            const mapping = [
+                { in: 'in-subject', out: 'out-subject' },
+                { in: 'in-semester', out: 'out-semester' },
+                { in: 'in-title', out: 'out-title' },
+                { in: 'in-university', out: 'out-university' },
+                { in: 'in-dept', out: 'out-dept' },
+                { in: 'in-instructor', out: 'out-instructor' },
+                { in: 'in-member1-name', out: 'out-member1-name' },
+                { in: 'in-member1-id', out: 'out-member1-id' },
+                { in: 'in-member2-name', out: 'out-member2-name' },
+                { in: 'in-member2-id', out: 'out-member2-id' },
+                { in: 'in-member3-name', out: 'out-member3-name' },
+                { in: 'in-member3-id', out: 'out-member3-id' },
+                { in: 'in-member4-name', out: 'out-member4-name' },
+                { in: 'in-member4-id', out: 'out-member4-id' },
+            ];
+
+            mapping.forEach(item => {
+                const val = document.getElementById(item.in).value;
+                document.getElementById(item.out).innerText = val;
+            });
+
+            // Handle date separately for formatting
+            const dateVal = document.getElementById('in-date').value;
+            if (dateVal) {
+                const d = new Date(dateVal);
+                const options = { year: 'numeric', month: 'long', day: 'numeric' };
+                document.getElementById('out-date').innerText = d.toLocaleDateString('en-US', options);
+            }
+        }
+
+        // Initialize dynamic date format on page load
+        updatePreview();
+    </script>
+
+</body>
+</html>
